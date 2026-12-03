@@ -96,6 +96,16 @@ REVIEW = (
     "then blamed me for sitting on his meetings. I was supervising."
 )
 
+
+def entry_text() -> str:
+    """Return the review text the program writes.
+
+    A single accessor so the main flow never touches the REVIEW constant
+    directly: validation and writing both read the same value through
+    this function, so they can never disagree about which text is the entry.
+    """
+    return REVIEW
+
 # Limits published by the bounty: the gate accepts 1 to 130 characters, and
 # the brief asks for roughly 20 words. The review is checked against both.
 MIN_CHARS = 1
@@ -240,7 +250,8 @@ def main(argv: list[str] | None = None) -> int:
               file=sys.stderr)
         return 1
 
-    errors = validate_review(REVIEW)
+    text = entry_text()
+    errors = validate_review(text)
     if errors:
         for error in errors:
             print(f"error: {error}", file=sys.stderr)
@@ -249,18 +260,18 @@ def main(argv: list[str] | None = None) -> int:
     # A belt-and-braces gate: the assertions below restate the two limits the
     # sealed scorer enforces, so a future edit to REVIEW that slips past the
     # validator above still cannot produce a submittable-looking bad file.
-    assert MIN_CHARS <= len(REVIEW) <= MAX_CHARS, (
-        f"review length {len(REVIEW)} outside gate "
+    assert MIN_CHARS <= len(text) <= MAX_CHARS, (
+        f"review length {len(text)} outside gate "
         f"{MIN_CHARS}..{MAX_CHARS} characters"
     )
-    assert abs(count_words(REVIEW) - TARGET_WORDS) <= WORD_TOLERANCE, (
-        f"review word count {count_words(REVIEW)} outside "
+    assert abs(count_words(text) - TARGET_WORDS) <= WORD_TOLERANCE, (
+        f"review word count {count_words(text)} outside "
         f"{TARGET_WORDS} +/- {WORD_TOLERANCE}"
     )
 
     directory = resolve_output_dir()
-    path = write_entry(directory, REVIEW)
-    print(f"wrote {path} ({describe_review(REVIEW)})")
+    path = write_entry(directory, text)
+    print(f"wrote {path} ({describe_review(text)})")
     return 0
 
 
